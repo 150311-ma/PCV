@@ -211,6 +211,34 @@ def check(root: Path) -> list[str]:
         if "ServerCertificateValidationCallback" in https_v4:
             errors.append("HttpsV4 里出现了证书校验回调解绑 —— 那等于关掉 TLS 校验")
 
+    # 2.9) 运行时版本与打包清单
+    #
+    # 2026-12-09 从 net48 换到 net8 时踩了两个坑，都会「编得过、装得上、跑不起来」：
+    #
+    #   a) 打包脚本只挑 .exe/.dll/.config —— .NET 8 必须要 PCV.runtimeconfig.json，
+    #      漏了它装出来的程序报 "Failed to run as a self-contained app"，双击没反应。
+    #   b) 框架目标一旦被改回 net48，13 个模块仍能编译（它们只是引用契约），
+    #      但宿主用 net8 时加载会失败 —— 这种漂移不报错，只会静默降级。
+    runtime_problems = []
+    for project in sorted((root / "src").glob("*/*.csproj")):
+        text = read(project)
+        if text and "<TargetFramework>net8.0-windows</TargetFramework>" not in text:
+            runtime_problems.append("src/" + project.parent.name + " 不是 net8.0-windows")
+    for project in sorted((root / "src").glob("*/*.vbproj")):
+        text = read(project)
+        if text and "<TargetFramework>net8.0-windows</TargetFramework>" not in text:
+            runtime_problems.append("src/" + project.parent.name + " 不是 net8.0-windows")
+    if runtime_problems:
+        errors.append("这些工程的目标框架漂了：\n      " + "\n      ".join(runtime_problems[:5]))
+
+    installer_tool = root.parent.parent / "tools/build_installer.py"
+    installer_text = read(installer_tool)
+    if installer_text:
+        # 判据盯的是那行后缀白名单，不是「文件里有没有 json 这个词」
+        if '".config", ".json"' not in installer_text:
+            errors.append("build_installer.py 的复制白名单里没有 .json —— "
+                          "PCV.runtimeconfig.json 进不了安装包，装完双击没反应")
+
     # 3) 检出之后要弹窗 + 结束进程
     if guard:
         if "SecurityAlertWindow" not in guard:
@@ -292,6 +320,15 @@ def inject_fault() -> int:
         ("Release 又开始带符号", "Directory.Build.props",
          lambda text: text.replace("<DebugType>none</DebugType>",
                                    "<DebugType>portable</DebugType>")),
+        ("工程目标框架退回 net48", "src/Pcv.Stat/Pcv.Stat.csproj",
+         lambda text: text.replace("<TargetFramework>net8.0-windows</TargetFramework>",
+                                   "<TargetFramework>net48</TargetFramework>", 1)),
+        # 注意：「打包白名单漏掉 runtimeconfig.json」这条**不在自动注入里**。
+        # build_installer.py 在 modular 之外（PCL-MultiModule/tools/），
+        # 而注入器只复制 ROOT(=modular) 到临时目录 —— 跨目录的目标注入不进去，
+        # 硬塞进来只会得到一条「锚点没找到」的假失败。
+        # 这条闸门是**手工注入验证**过的（去掉 ".json" 后确实报红），
+        # 但别假装它被自动覆盖了。
         ("凭证模块退回 HttpWebRequest（IPv6 超时）", "src/Pcv.AdminKey/Entry.cs",
          lambda text: text.replace("return HttpsV4.Send(url, method, body, TimeoutMs);",
                                    'var legacy = (HttpWebRequest)WebRequest.Create(url); return (0, "");', 1)),

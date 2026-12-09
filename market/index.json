@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "updated": "2026-11-23",
+  "updated": "2026-12-09",
   "site": "https://cyan-blog-2fk.pages.dev/market/",
   "items": [
     {
       "id": "pcv.official.guide",
       "name": "官方入门指南",
-      "version": "3.2.1",
+      "version": "3.3.0",
       "author": "150311-ma",
       "summary": "一张卡片讲清软件、框架、市场分别是什么，第一次用先看它。",
       "category": "工具",
@@ -17,14 +17,14 @@
         "官方",
         "入门"
       ],
-      "file": "pcv.official.guide-3.2.1.pclpkg",
-      "size": 4797,
-      "sha256": "9595c20e2c8285a3f00e4106557aa4334a0a841d76173957a4dbff410ce86190"
+      "file": "pcv.official.guide-3.3.0.pclpkg",
+      "size": 5226,
+      "sha256": "b8cf15404fc2e11e4905155e70ee627ac7cadb1e7b2186ede65e5d8f53e7517b"
     },
     {
       "id": "pcv.official.notes",
       "name": "随手记",
-      "version": "3.2.1",
+      "version": "3.3.0",
       "author": "150311-ma",
       "summary": "一张随手写的便签，存在自己模块的目录里，重启还在。",
       "category": "工具",
@@ -35,14 +35,14 @@
         "官方",
         "工具"
       ],
-      "file": "pcv.official.notes-3.2.1.pclpkg",
-      "size": 4021,
-      "sha256": "c4d078e4fff264ed4d6b98769a9b01c90204a2a0ead08b3db22ae0bfe6c99f8f"
+      "file": "pcv.official.notes-3.3.0.pclpkg",
+      "size": 4438,
+      "sha256": "90803a0ca4143144640b646a05fa2224c2f2a516bad400a250d7a178193016e8"
     },
     {
       "id": "pcv.official.dock",
       "name": "快捷面板",
-      "version": "3.2.1",
+      "version": "3.3.0",
       "author": "150311-ma",
       "summary": "读出宿主装了哪些模块，点一下就打开。框架权限的可执行说明。",
       "category": "工具",
@@ -53,14 +53,14 @@
         "官方",
         "工具"
       ],
-      "file": "pcv.official.dock-3.2.1.pclpkg",
-      "size": 4722,
-      "sha256": "505fa72185ca66a58334b3a7a0cfcb384505afe197f6bba87fedea0d784dddc8"
+      "file": "pcv.official.dock-3.3.0.pclpkg",
+      "size": 5195,
+      "sha256": "2e86ba6b1937900ad108588012cb2da1ceb1bbabb2417956e796e626c77b2669"
     },
     {
       "id": "pcv.stat",
       "name": "使用统计",
-      "version": "3.2.1",
+      "version": "3.3.0",
       "author": "150311-ma",
       "summary": "记打开次数、起始日期、累计时长。只存在本地，不联网。",
       "category": "框架",
@@ -71,14 +71,14 @@
         "官方",
         "统计"
       ],
-      "file": "Pcv.Stat-3.2.1.pclpkg",
-      "size": 4960,
-      "sha256": "cfa5f5c110dfe031b15c3de5ac3ed1d07b56968d5fc01c322c42e345f513b3d9"
+      "file": "Pcv.Stat-3.3.0.pclpkg",
+      "size": 5450,
+      "sha256": "778d30c8a59a0179bd3261220586bfe5021025e6edf39b8402f743f5808f720d"
     },
     {
       "id": "pcv.cleaner",
       "name": "垃圾清理",
-      "version": "3.2.1",
+      "version": "3.3.0",
       "author": "150311-ma",
       "summary": "清掉过期的备份和两周前的日志，每删一项都写进日志。",
       "category": "框架",
@@ -89,14 +89,14 @@
         "官方",
         "维护"
       ],
-      "file": "Pcv.Cleaner-3.2.1.pclpkg",
-      "size": 5845,
-      "sha256": "5e7faa1a17e861845255f1ce1961e72bc642a6d51172296fcbf575e9f2cb89d3"
+      "file": "Pcv.Cleaner-3.3.0.pclpkg",
+      "size": 6369,
+      "sha256": "518ac5fdc557391d1dd92876e84c6d6b92b8917fa4b1b984fd96d50136034b93"
     },
     {
       "id": "pcv.diagnostics",
       "name": "环境自检",
-      "version": "3.2.1",
+      "version": "3.3.0",
       "author": "150311-ma",
       "summary": "看一眼宿主、模块目录和运行时版本对不对。",
       "category": "框架",
@@ -107,9 +107,9 @@
         "官方",
         "诊断"
       ],
-      "file": "Pcv.Diagnostics-3.2.1.pclpkg",
-      "size": 6213,
-      "sha256": "a4fb78b09468d113b1b46f5c4980cd82e324ba9ffd27982e0b7c6ac389bf3b3a"
+      "file": "Pcv.Diagnostics-3.3.0.pclpkg",
+      "size": 6828,
+      "sha256": "d1e46b61ff926dd36887edec3801183cf604758d04ed237f3fc72b0aa128341e"
     }
   ]
 }

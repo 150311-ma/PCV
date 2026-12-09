@@ -1,7 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net48</TargetFramework>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <!--
+      装的是 .NET 8，但允许在 9 / 10 上跑（Major 级别的 roll-forward）。
+      没有它，机器上只装了 .NET 9 就报「找不到 8.0 运行时」——
+      用户没理由为了一个启动器去降级装旧运行时。
+    -->
+    <RollForward>Major</RollForward>
     <OutputType>WinExe</OutputType>
     <UseWPF>true</UseWPF>
     <UseWindowsForms>true</UseWindowsForms>
@@ -35,11 +41,6 @@
   </ItemGroup>
 
   <!-- 创作者工具要现场把模块目录压成 .pclpkg，直接用 BCL 的 zip -->
-  <ItemGroup>
-    <Reference Include="System.IO.Compression" />
-    <Reference Include="System.IO.Compression.FileSystem" />
-    <Reference Include="System.Windows.Forms" />
-  </ItemGroup>
 
   <!-- 图标走资源 URI（/assets/pcv.png），提示词嵌进程序集，拷丢了也还在 -->
   <ItemGroup>

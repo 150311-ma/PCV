@@ -238,24 +238,9 @@ namespace Pcv.Api
             {
                 try
                 {
-                    var request = Make(url + (url.Contains("?") ? "&" : "?") + "n=" + attempt, method);
-                    if (method == "POST" && body != null)
-                    {
-                        var bytes = Encoding.UTF8.GetBytes(body);
-                        request.ContentType = "text/plain; charset=utf-8";
-                        request.ContentLength = bytes.Length;
-                        using (var stream = request.GetRequestStream()) stream.Write(bytes, 0, bytes.Length);
-                    }
-                    using (var response = (HttpWebResponse)request.GetResponse())
-                    using (var stream = response.GetResponseStream())
-                    using (var reader = new StreamReader(stream, Encoding.UTF8))
-                        return ((int)response.StatusCode, reader.ReadToEnd());
-                }
-                catch (WebException ex) when (ex.Response is HttpWebResponse err)
-                {
-                    using (var stream = err.GetResponseStream())
-                    using (var reader = new StreamReader(stream, Encoding.UTF8))
-                        return ((int)err.StatusCode, reader.ReadToEnd());
+                    // 走 HttpsV4：这里的接口同样是 Cloudflare 边缘，IPv6 不通的网络上
+                    // HttpWebRequest 会一直超时（详见 HttpsV4 顶部那段实测记录）。
+                    return HttpsV4.Send(url, method, body, TimeoutMs, "text/plain; charset=utf-8");
                 }
                 catch (Exception ex) { last = ex; }
             }
@@ -269,20 +254,6 @@ namespace Pcv.Api
             // 截断的 JSON 解析不了就当失败，让上层重试
             JsonConvert.DeserializeObject<InterfacesDocument>(text);
             return text;
-        }
-
-        private static HttpWebRequest Make(string url, string method)
-        {
-            ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
-            var request = (HttpWebRequest)WebRequest.Create(url);
-            request.Method = method;
-            request.Timeout = TimeoutMs;
-            request.ReadWriteTimeout = TimeoutMs;
-            request.UserAgent = "PCV-Api/2";
-            request.Headers[HttpRequestHeader.CacheControl] = "no-cache";
-            // 不再带任何密钥头：客户端不持有密钥。
-            // 需要鉴权的接口由服务端按别的口径判（凭证校验走 /pcv-api/verify）。
-            return request;
         }
 
         private static string Short(string text)

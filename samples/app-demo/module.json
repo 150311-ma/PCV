@@ -1,7 +1,7 @@
 {
   "id": "pcv.app.demo",
   "name": "示例软件",
-  "version": "3.2.1",
+  "version": "3.3.0",
   "kind": "process",
   "runtime": "python",
   "script": "main.py",

@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net48</TargetFramework>
+    <TargetFramework>net8.0-windows</TargetFramework>
     <RootNamespace>Pcv.Official.Notes</RootNamespace>
     <AssemblyName>Pcv.Official.Notes</AssemblyName>
     <LangVersion>latest</LangVersion>
