@@ -3,6 +3,13 @@
   <PropertyGroup>
     <TargetFramework>net8.0-windows</TargetFramework>
     <OutputType>Exe</OutputType>
+    <!--
+      控制台程序，但要能加载 WPF 模块（pcv.theme 就是）。
+      不引 WPF 的话模块自检会报「缺少依赖文件：PresentationFramework」，
+      那是**检查工具自己的**缺件，不是被测模块坏了，会把人带到错误方向。
+      这里只是引用，不会让 CLI 变成窗口程序。
+    -->
+    <UseWPF>true</UseWPF>
     <RootNamespace>Pcv.Modular.Cli</RootNamespace>
     <AssemblyName>Pcv.Modular.Cli</AssemblyName>
     <LangVersion>latest</LangVersion>
