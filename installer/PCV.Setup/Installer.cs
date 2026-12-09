@@ -10,6 +10,9 @@ namespace PCV.Setup
     public sealed class InstallResult
     {
         public bool Success { get; set; }
+
+        /// <summary>true = 缺运行时，不是装坏了；界面据此给「去下载」按钮。</summary>
+        public bool NeedsRuntime { get; set; }
         public string Message { get; set; }
         public string Target { get; set; }
     }
@@ -21,7 +24,7 @@ namespace PCV.Setup
     public static class Installer
     {
         public const string AppName = "PAINCHARNWAV";
-        public const string Version = "3.2.1";
+        public const string Version = "3.3.0";
         public const string ExeName = "PCV.exe";
 
         public static string DefaultTarget => Path.Combine(
@@ -33,6 +36,21 @@ namespace PCV.Setup
         {
             try
             {
+                if (!HasDesktopRuntime())
+                {
+                    return new InstallResult
+                    {
+                        Success = false,
+                        Target = target,
+                        Message = "这台机器没装 .NET 8 桌面运行时（或更高的 9 / 10）。"
+                                + "\n\n从 .NET 8 开始，程序不再依赖系统自带的 .NET Framework，"
+                                + "所以需要先装一次运行时。装完再回来点安装即可。"
+                                + "\n\n下载：https://dotnet.microsoft.com/download/dotnet/8.0"
+                                + "（选「Desktop Runtime」，不是 SDK）",
+                        NeedsRuntime = true,
+                    };
+                }
+
                 progress?.Invoke("结束正在运行的 PCV…");
                 StopRunning();
 
@@ -86,6 +104,34 @@ namespace PCV.Setup
                     Message = "安装失败：" + ex.Message
                 };
             }
+        }
+
+        /// <summary>
+        /// 目标机器上有没有能跑 .NET 8 程序的桌面运行时。
+        ///
+        /// 为什么装在 net48 上还要查：安装器本身是 .NET Framework 的（保证在
+        /// 「什么都没装」的机器上也能双击起来），而被安装的 PCV 是 .NET 8 的。
+        /// 不查的话，用户装完双击没反应，只会觉得是坏的。
+        /// </summary>
+        private static bool HasDesktopRuntime()
+        {
+            try
+            {
+                var root = Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),
+                    "dotnet", "shared", "Microsoft.WindowsDesktop.App");
+                if (!Directory.Exists(root)) return false;
+
+                foreach (var dir in Directory.GetDirectories(root))
+                {
+                    // 目录名就是版本号，比如 8.0.19 / 9.0.21 / 10.0.12
+                    var name = Path.GetFileName(dir);
+                    if (System.Version.TryParse(name, out var version) && version.Major >= 8)
+                        return true;
+                }
+                return false;
+            }
+            catch { return false; }
         }
 
         private static void ExtractPayload(string target)

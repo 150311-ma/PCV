@@ -6,6 +6,71 @@
 
 ## 进行中（未发版）
 
+### 换到 .NET 8
+
+17 个工程从 `net48`（.NET Framework 4.8）全部迁到 `net8.0-windows`。
+界面、模块、行为都没变，变的是底座。
+
+**为什么要换**：4.8 是 2019 年的运行时，跟着 Windows 更新走、不会再有新东西；
+而且它是「框架依赖」的另一种形态——用户机器上装的是哪一版就不归我们管。
+换到 .NET 8 之后能拿到新语法、更快的启动、以及我们真正能控制的目标框架。
+
+**代价（必须说清楚）**：.NET Framework 是 Windows 自带的，.NET 8 不是。
+所以要么让用户装运行时，要么把 163 MB 的自包含运行时塞进安装包。
+选了前者——安装包只从 653 KB 涨到 **0.68 MB**，但**首次使用要先装一次
+.NET 8 桌面运行时**。
+
+为此加了三道保险：
+
+| 保险 | 做法 |
+| --- | --- |
+| `RollForward=Major` | 装了 9 / 10 的机器直接能跑，不必为了一个启动器去装旧版 |
+| 安装器先查运行时 | 没装就**不装**，直接把主按钮变成「去下载 .NET 运行时」（避免用户点成 SDK） |
+| 打包带上 `.json` | `PCV.runtimeconfig.json` 少一个字节都启动不了 |
+
+**路上踩的坑**（都是「编得过、装得上、跑不起来」那种）：
+
+1. **打包白名单漏 `.json`** —— `build_installer.py` 只挑 `.exe/.dll/.config`，
+   这是 net48 时代的正确做法，换到 .NET 8 后装出来的程序直接报
+   `Failed to run as a self-contained app`。安装包看起来正常，双击没反应。
+2. **共享输出目录 + 并行构建** —— `AppendTargetFrameworkToOutputPath=false` 让
+   17 个项目共用一个 `bin/Release`，并行时 A 在写 `Pcv.Modular.Abstractions.dll`、
+   B 同时在读它当引用，随机报 `being used by another process`。
+   全部构建调用改成 `-m:1`。
+3. **`SuppressIldasmAttribute` 在 .NET 8 上已经失效** —— 编译器会给 32 个
+   `SYSLIB0025`。属性保留（留给还在跑 net48 的场景），但注释里写明
+   **它不是反编译保护**，别自欺欺人。
+4. **`build_installer.py` 的路径还是旧的** —— `installer/PCV.Setup` 早搬到了
+   `modular/installer/`，照着旧路径跑直接 `FileNotFoundError`；顺带发现
+   包名和 PACKAGES 列表硬编码 `1.0.0`，升到 3.x 后全部「跳过（包不存在）」，
+   装出来一个本地框架都没有。改成从 `Installer.cs` 读版本。
+
+顺带把 `Pcv.Api` 的 `HttpWebRequest` 也换成 `HttpsV4` —— 和上次那个 IPv6 黑洞
+同一个病根，之前只是市场走了缓存没暴露。
+
+**闸门**：新增「工程目标框架必须是 net8.0-windows」和「打包白名单必须含 .json」，
+`--inject-fault` 到 13 类。其中打包那条是手工注入验证的——`build_installer.py`
+在 `modular` 之外，自动注入器跨目录做不到，注释里写明了别假装覆盖。
+
+
+_暂无。_
+
+---
+
+## 3.3.0 — 2026-12-09
+
+_暂无。_
+
+---
+
+## 3.3.0 — 2026-12-09
+
+_暂无。_
+
+---
+
+## 3.3.0 — 2026-12-09
+
 _暂无。_
 
 ---

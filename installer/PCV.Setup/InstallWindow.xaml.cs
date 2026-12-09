@@ -69,6 +69,26 @@ namespace PCV.Setup
                 BtnInstall.IsEnabled = true;
                 BtnCancel.IsEnabled = true;
                 BoxPath.IsEnabled = true;
+
+                // 缺运行时不是「装坏了」，把主按钮直接变成下载入口：
+                // 让用户自己去找「.NET 8 Desktop Runtime」很容易点成 SDK。
+                if (result.NeedsRuntime)
+                {
+                    BtnInstall.Content = "去下载 .NET 运行时";
+                    BtnInstall.Click -= BtnInstall_Click;
+                    BtnInstall.Click += (s2, e2) =>
+                    {
+                        try
+                        {
+                            Process.Start(new ProcessStartInfo
+                            {
+                                FileName = "https://dotnet.microsoft.com/download/dotnet/8.0",
+                                UseShellExecute = true,
+                            });
+                        }
+                        catch (Exception ex) { LabStatus.Text = "打不开浏览器：" + ex.Message; }
+                    };
+                }
                 return;
             }
 

@@ -2,8 +2,14 @@
   所有随包分发的程序集都加两条：
 
   1. SuppressIldasmAttribute —— ildasm.exe 看到它就拒绝出 IL。
-     这是最「简易」的那一类反编译：随手导一份 IL 出来改改。
-     效果就到这里为止，专业反编译器不看它，别当反编译保护本身。
+
+     ★ 2026-12-09 换到 .NET 8 后这条**已经不起作用了**：
+       `SuppressIldasmAttribute` 在 .NET Core 时代就被标记 Obsolete，
+       ildasm 不再读它（所以每编译一次会有一个 SYSLIB0025 警告，这里压掉）。
+       保留它只是为了留给「还在用 .NET Framework 跑这些 dll」的场景，
+       以及不让闸门以为这个念头被悄悄丢了。
+       **别把它当成反编译保护** —— .NET 8 下真正的防线是后面的
+       去符号 + 代码里不写敏感常量，不是这个属性。
 
   2. DebugType=none —— Release 产物不带符号文件。
      符号文件（.pdb）里写着原始行号、局部变量名和源文件路径，
@@ -16,6 +22,8 @@
 
   <PropertyGroup>
     <SuppressIldasm>true</SuppressIldasm>
+    <!-- 上面那个属性在 .NET 8 上必然过时，警告没有信息量，压掉 -->
+    <NoWarn>$(NoWarn);SYSLIB0025</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>

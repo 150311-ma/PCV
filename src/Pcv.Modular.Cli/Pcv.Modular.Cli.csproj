@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net48</TargetFramework>
+    <TargetFramework>net8.0-windows</TargetFramework>
     <OutputType>Exe</OutputType>
     <RootNamespace>Pcv.Modular.Cli</RootNamespace>
     <AssemblyName>Pcv.Modular.Cli</AssemblyName>
@@ -15,10 +15,6 @@
     <ProjectReference Include="..\Pcv.Modular.Packages\Pcv.Modular.Packages.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Reference Include="System.IO.Compression" />
-    <Reference Include="System.IO.Compression.FileSystem" />
-  </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />

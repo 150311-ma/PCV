@@ -1,7 +1,7 @@
 {
   "id": "pcv.api",
   "name": "API 接口",
-  "version": "3.2.1",
+  "version": "3.3.0",
   "assembly": "Pcv.Api.dll",
   "entry": "Pcv.Api.Entry",
   "category": "framework",
